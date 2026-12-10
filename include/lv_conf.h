@@ -1,6 +1,6 @@
 /**
  * @file lv_conf.h
- * Configuration file for v9.6.0-dev
+ * Configuration file for v9.5.0
  */
 
 /*
@@ -119,9 +119,6 @@
      * RTOS task notifications can only be used when there is only one task that can be the recipient of the event.
      */
     #define LV_USE_FREERTOS_TASK_NOTIFY 1
-
-    /* Enable this to provide a custom implementation of lv_os_get_idle_percent. */
-    #define LV_OS_IDLE_PERCENT_CUSTOM 0
 #endif
 
 /*========================
@@ -169,23 +166,23 @@
 #define LV_DRAW_THREAD_PRIO LV_THREAD_PRIO_HIGH
 
 #define LV_USE_DRAW_SW 1
-#if LV_USE_DRAW_SW
+#if LV_USE_DRAW_SW == 1
     /*
      * Selectively disable color format support in order to reduce code size.
      * NOTE: some features use certain color formats internally, e.g.
      * - gradients use RGB888
      * - bitmaps with transparency may use ARGB8888
      */
-    #define LV_DRAW_SW_SUPPORT_RGB565       0
-    #define LV_DRAW_SW_SUPPORT_RGB565_SWAPPED       0
-    #define LV_DRAW_SW_SUPPORT_RGB565A8     0
-    #define LV_DRAW_SW_SUPPORT_RGB888       0
-    #define LV_DRAW_SW_SUPPORT_XRGB8888     0
-    #define LV_DRAW_SW_SUPPORT_ARGB8888     0
-    #define LV_DRAW_SW_SUPPORT_ARGB8888_PREMULTIPLIED 0
+    #define LV_DRAW_SW_SUPPORT_RGB565       1
+    #define LV_DRAW_SW_SUPPORT_RGB565_SWAPPED       1
+    #define LV_DRAW_SW_SUPPORT_RGB565A8     1
+    #define LV_DRAW_SW_SUPPORT_RGB888       1
+    #define LV_DRAW_SW_SUPPORT_XRGB8888     1
+    #define LV_DRAW_SW_SUPPORT_ARGB8888     1
+    #define LV_DRAW_SW_SUPPORT_ARGB8888_PREMULTIPLIED 1
     #define LV_DRAW_SW_SUPPORT_L8           1
-    #define LV_DRAW_SW_SUPPORT_AL88         0
-    #define LV_DRAW_SW_SUPPORT_A8           0
+    #define LV_DRAW_SW_SUPPORT_AL88         1
+    #define LV_DRAW_SW_SUPPORT_A8           1
     #define LV_DRAW_SW_SUPPORT_I1           1
 
     /* The threshold of the luminance to consider a pixel as
@@ -247,10 +244,6 @@
      */
     #define LV_USE_NEMA_LIB LV_NEMA_LIB_NONE
 
-    /** Control of the cache support within NEMA GFX */
-    #define LV_NEMA_USE_CACHE 0
-    #define LV_NEMA_CACHE_HAL_INCLUDE <stm32u5xx_hal.h>
-
     /** Select which NemaGFX HAL to use. Possible options:
      * - LV_NEMA_HAL_CUSTOM
      * - LV_NEMA_HAL_STM32 */
@@ -299,6 +292,9 @@
 #if LV_USE_G2D
     /** Use G2D for drawing. **/
     #define LV_USE_DRAW_G2D 1
+
+    /** Use G2D to rotate display. **/
+    #define LV_USE_ROTATE_G2D 0
 
     /** Maximum number of buffers that can be stored for G2D draw unit.
      *  Includes the frame buffers and assets. */
@@ -518,49 +514,6 @@
 #define LV_ASSERT_HANDLER while(1);     /**< Halt by default */
 
 /*-------------
- * Check arg
- *-----------*/
-
-/** When enabled, LV_CHECK_ARG checks validate function arguments
- * at runtime. Failed checks log a warning and execute the specified
- * action. When disabled, all LV_CHECK_ARG checks compile to nothing.
- * Disabling this is not recommended unless extreme care is taken and only
- * in very resource constrained environments where it can be absolutely
- * ensured that invariants are never violated.
- *
- * 0: Disable all LV_CHECK_ARG checks (checks compile to nothing)
- * 1: Enable LV_CHECK_ARG checks */
-#define LV_USE_CHECK_ARG 1
-
-#if LV_USE_CHECK_ARG
-    /** If enabled, also call LV_ASSERT_HANDLER when an LV_CHECK_ARG check fails.
-     * Requires LV_USE_CHECK_ARG to be enabled. */
-    #define LV_CHECK_ARG_ASSERT_ON_FAIL 0
-
-    #if LV_USE_LOG
-        /** Controls what is logged when an LV_CHECK_ARG check fails.
-         * Any mode other than NONE also requires LV_USE_LOG; if LV_USE_LOG is 0
-         * no output is produced regardless of this setting.
-         *
-         * LV_CHECK_ARG_LOG_MODE_NONE    (0): No log output.
-         * LV_CHECK_ARG_LOG_MODE_MINIMAL (1): Log "Check failed" only (file/line from LV_LOG_WARN).
-         * LV_CHECK_ARG_LOG_MODE_VERBOSE (2): Log "Check failed: <cond>" plus caller-supplied message. */
-        #define LV_CHECK_ARG_LOG_MODE LV_CHECK_ARG_LOG_MODE_VERBOSE
-    #endif
-#endif
-
-/** If enabled, LV_CHECK_OBJ will also verify that the object has the expected class.
- * When disabled the class check is skipped even if the class argument is supplied.
- * Requires LV_USE_CHECK_ARG to be enabled. */
-#define LV_USE_CHECK_OBJ_CLASSTYPE 0
-
-/** If enabled, LV_CHECK_OBJ will also verify that the object is still part of the
- * widget tree (lv_obj_is_valid). When disabled the validity check is skipped even
- * if the associated argument is supplied.
- * Requires LV_USE_CHECK_ARG to be enabled. */
-#define LV_USE_CHECK_OBJ_VALIDITY 0
-
-/*-------------
  * Debug
  *-----------*/
 
@@ -655,9 +608,6 @@
 /** Define a custom attribute for `lv_display_flush_ready` function */
 #define LV_ATTRIBUTE_FLUSH_READY
 
-/** Define a custom attribute for `lv_display_sync_ready` function */
-#define LV_ATTRIBUTE_SYNC_READY
-
 /** Align VG_LITE buffers on this number of bytes.
  *  @note  vglite_src_buf_aligned() uses this value to validate alignment of passed buffer pointers. */
 #define LV_ATTRIBUTE_MEM_ALIGN_SIZE 1
@@ -706,13 +656,13 @@
 #define LV_FONT_MONTSERRAT_14 1
 #define LV_FONT_MONTSERRAT_16 0
 #define LV_FONT_MONTSERRAT_18 0
-#define LV_FONT_MONTSERRAT_20 1
+#define LV_FONT_MONTSERRAT_20 0
 #define LV_FONT_MONTSERRAT_22 0
 #define LV_FONT_MONTSERRAT_24 0
 #define LV_FONT_MONTSERRAT_26 0
 #define LV_FONT_MONTSERRAT_28 0
 #define LV_FONT_MONTSERRAT_30 0
-#define LV_FONT_MONTSERRAT_32 1
+#define LV_FONT_MONTSERRAT_32 0
 #define LV_FONT_MONTSERRAT_34 0
 #define LV_FONT_MONTSERRAT_36 0
 #define LV_FONT_MONTSERRAT_38 0
@@ -720,7 +670,7 @@
 #define LV_FONT_MONTSERRAT_42 0
 #define LV_FONT_MONTSERRAT_44 0
 #define LV_FONT_MONTSERRAT_46 0
-#define LV_FONT_MONTSERRAT_48 1
+#define LV_FONT_MONTSERRAT_48 0
 
 /* Demonstrate special features */
 #define LV_FONT_MONTSERRAT_28_COMPRESSED    0  /**< bpp = 3 */
@@ -744,7 +694,7 @@
 #define LV_FONT_CUSTOM_DECLARE
 
 /** Always set a default font */
-#define LV_FONT_DEFAULT &lv_font_montserrat_20
+#define LV_FONT_DEFAULT &lv_font_montserrat_14
 
 /** Enable handling large font and/or fonts with a lot of characters.
  *  The limit depends on the font size, font face and bpp.
@@ -1053,14 +1003,6 @@
 #if LV_USE_GIF
     /** GIF decoder accelerate */
     #define LV_GIF_CACHE_DECODE_DATA 0
-    /** Maximum GIF canvas width in pixels.
-     *  GIFs wider than this value will be rejected with GIF_TOO_LARGE.
-     *  Decrease this value to save RAM. */
-    #define LV_GIF_MAX_WIDTH 480
-    /** Maximum GIF canvas height in pixels.
-     *  GIFs taller than this value will be rejected with GIF_TOO_LARGE.
-     *  Decrease this value to save RAM. */
-    #define LV_GIF_MAX_HEIGHT 32768
 #endif
 
 /** GStreamer library */
@@ -1087,13 +1029,6 @@
     /** Cache count of glyphs in FreeType, i.e. number of glyphs that can be cached.
      *  The higher the value, the more memory will be used. */
     #define LV_FREETYPE_CACHE_FT_GLYPH_CNT 256
-
-    /** Enable L1 glyph metrics cache for FreeType.
-     *  A per-font, lock-free, 2-way set-associative cache that accelerates
-     *  repeated glyph metric lookups.  Automatically disabled when an OS is
-     *  configured (LV_USE_OS != LV_OS_NONE) because the cache is not
-     *  thread-safe. */
-    #define LV_FREETYPE_CACHE_FT_GLYPH_L1 1
 #endif
 
 /** Built-in TTF decoder */

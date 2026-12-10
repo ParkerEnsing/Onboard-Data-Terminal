@@ -1,18 +1,34 @@
 #include <Arduino.h>
+#include "drivers/elecrow_epd_driver.h"
+#include "lvgl.h"
 
-// put function declarations here:
-int myFunction(int, int);
+
+EPaperDisplay EPD;
+uint8_t frameBuffer[27200];
+
 
 void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+	Serial.begin(115200);
+
+	EPD.begin();
+	
+	memset(frameBuffer, 0x00, sizeof(frameBuffer));
+	EPD.renderAndSleep(frameBuffer);
+
+	delay(1000);
+
+	memset(frameBuffer, 0xFF, sizeof(frameBuffer));
+	EPD.renderAndSleep(frameBuffer);
+
+	delay(1000);
+
+	memset(frameBuffer, 0x00, sizeof(frameBuffer));
+	EPD.renderAndSleep(frameBuffer);
+
+	Serial.println("Setup complete.");
 }
+
 
 void loop() {
-  // put your main code here, to run repeatedly:
-}
-
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+	// put your main code here, to run repeatedly:
 }
