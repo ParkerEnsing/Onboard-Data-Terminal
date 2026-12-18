@@ -202,12 +202,7 @@ void EPaperDisplay::update() {
 void EPaperDisplay::partialUpdate() {
     _writeCommand(0x22); // Command: Display Update Control 2
     /*
-    The datasheet annoyingly does not specify what 0xDC does, but ChatGPT suggests that it does
-    the following based on the PDF, which I provided to it:
-        1) Turn on clock signal
-        2) Analog Block
-        3) Load waveform LUT
-        4) Display update
+    The datasheet annoyingly does not specify what 0xDC does.
     It seems to be a streamlined version of running 0xF7 after 0x22 that
     reuses the existing LUT instead of loading a new one. It also disables full waveform
     sequencing
