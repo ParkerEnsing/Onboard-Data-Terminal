@@ -14,7 +14,14 @@ void setup() {
 	lv_obj_set_style_bg_opa(lv_screen_active(), LV_OPA_COVER, LV_PART_MAIN);
 	lv_obj_set_style_text_color(label, lv_color_black(), LV_PART_MAIN);
 
-	RenderService::refresh();
+	RenderService::full_refresh();
+
+	char str[20];
+	for (int i = 0; i < 100; i++) {
+		sprintf(str, "%d", i);
+		lv_label_set_text(label, str);
+		RenderService::refresh();
+	}
 }
 
 

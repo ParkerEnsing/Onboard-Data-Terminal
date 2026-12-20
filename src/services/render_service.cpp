@@ -9,6 +9,9 @@ namespace {
     static uint8_t display_buffer[EPD.X * EPD.Y / 8 + 8]; // full buffer (1 byte per 8 px) + LVGL palette
 
     lv_display_t* _display;
+
+    const uint8_t FAST_REFRESH_LIMIT = 20;
+    uint8_t refresh_counter = 0;
 }
 
 
@@ -37,18 +40,18 @@ void RenderService::lvgl_flush_cb(lv_display_t* disp, const lv_area_t* area, uin
 		const uint8_t* lvgl_row = px_buf + area_row * lvgl_bytes_per_row;
 
 		for (uint16_t area_byte = 0; area_byte < lvgl_bytes_per_row; area_byte++) {
-			const uint16_t x = area->x1 + area_byte * 8;
+			const uint16_t lvgl_index = area->x1 + area_byte * 8;
 			const uint8_t byte_to_draw = lvgl_row[area_byte];
 
-			if (x < SEAM_LVGL_X_PX) {
-				epd_row[x >> 3] = byte_to_draw;
+			if (lvgl_index < SEAM_LVGL_X_PX) {
+				epd_row[lvgl_index >> 3] = byte_to_draw;
 			}
-			else if (x == SEAM_LVGL_X_PX) {
+			else if (lvgl_index == SEAM_LVGL_X_PX) {
 				epd_row[LEFT_EPD_SEAM_BYTE_INDEX]  = (byte_to_draw & 0xF0) | 0x0F; // keep the left half of the byte and set the right half to white
 				epd_row[RIGHT_EPD_SEAM_BYTE_INDEX] = 0xF0 | (byte_to_draw & 0x0F); // keep the right half of the byte and set the left half to white
 			}
 			else {
-				epd_row[(x >> 3) + 1] = byte_to_draw; // skip the seam
+				epd_row[(lvgl_index >> 3) + 1] = byte_to_draw; // skip the seam
 			}
 		}
 	}
@@ -84,5 +87,21 @@ void RenderService::begin(void) {
 
 void RenderService::refresh(void) {
     lv_refr_now(_display);
-	EPD.renderAndSleep(epd_frame_buffer);
+
+    if (refresh_counter < FAST_REFRESH_LIMIT) {
+        EPD.fastRenderAndSleep(epd_frame_buffer);
+        refresh_counter++;
+    }
+    else {
+        EPD.renderAndSleep(epd_frame_buffer);
+        refresh_counter = 0;
+    }
+}
+
+
+void RenderService::full_refresh(void) {
+    lv_refr_now(_display);
+
+    EPD.renderAndSleep(epd_frame_buffer);
+    refresh_counter = 0;
 }

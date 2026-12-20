@@ -9,6 +9,7 @@ namespace RenderService {
     void lvgl_rounder_cb(lv_event_t* event);
     void begin(void);
     void refresh(void);
+    void full_refresh(void);
 }
 
 #endif
