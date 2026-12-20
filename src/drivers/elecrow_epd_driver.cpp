@@ -38,6 +38,8 @@ void EPaperDisplay::begin() {
 
     initializeGPIO();
 
+    initialize();
+
     clearUpdate();
 }
 
