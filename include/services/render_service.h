@@ -10,6 +10,7 @@ namespace RenderService {
     void begin(void);
     void refresh(void);
     void full_refresh(void);
+    void partial_refresh(void);
 }
 
 #endif

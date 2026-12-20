@@ -21,6 +21,7 @@ void setup() {
 		sprintf(str, "%d", i);
 		lv_label_set_text(label, str);
 		RenderService::refresh();
+		delay(50);
 	}
 }
 
