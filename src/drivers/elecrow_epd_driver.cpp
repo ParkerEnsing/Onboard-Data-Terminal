@@ -38,7 +38,7 @@ void EPaperDisplay::begin() {
 
     initializeGPIO();
 
-    initialize();
+    initializeFastMode();
 
     clearUpdate();
 }
