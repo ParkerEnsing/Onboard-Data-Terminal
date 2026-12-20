@@ -6,13 +6,11 @@
 EPaperDisplay EPD;
 uint8_t epd_frame_buffer[EPD.Y * EPD.SOURCE_BYTES * 2] = {0x00};
 
-
-constexpr uint16_t VISIBLE_WIDTH_PX = EPD.X;
-constexpr uint16_t VISIBLE_LEFT_WIDTH_PX = VISIBLE_WIDTH_PX >> 1;
-constexpr uint16_t SEAM_SRC_BYTE_INDEX = VISIBLE_LEFT_WIDTH_PX >> 3;
-constexpr uint16_t SEAM_SRC_X_PX = SEAM_SRC_BYTE_INDEX << 3;
-constexpr uint16_t LEFT_PANEL_SEAM_BYTE_INDEX = SEAM_SRC_BYTE_INDEX;
-constexpr uint16_t RIGHT_PANEL_SEAM_BYTE_INDEX = SEAM_SRC_BYTE_INDEX + 1;
+constexpr uint16_t VISIBLE_LEFT_WIDTH_PX = EPD.X >> 1;
+constexpr uint16_t SEAM_LVGL_BYTE_INDEX = VISIBLE_LEFT_WIDTH_PX >> 3;
+constexpr uint16_t SEAM_LVGL_X_PX = SEAM_LVGL_BYTE_INDEX << 3;
+constexpr uint16_t LEFT_EPD_SEAM_BYTE_INDEX = SEAM_LVGL_BYTE_INDEX;
+constexpr uint16_t RIGHT_EPD_SEAM_BYTE_INDEX = SEAM_LVGL_BYTE_INDEX + 1;
 
 
 uint32_t lvgl_tick_cb(void) {
@@ -23,39 +21,28 @@ uint32_t lvgl_tick_cb(void) {
 void lvgl_flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_buf) {
 	px_buf += 8; // skip the unneeded color palette
 
-	// uint16_t start_byte_index = (area->x1 + area->y1 * EPD.X) >> 3;
-	// uint8_t affected_bytes_per_row = area->x2 >> 3 - area->x1 >> 3 + 1;
+	const uint32_t width_px = area->x2 - area->x1 + 1; // width of LVGL area in px
+	const uint32_t height_px = area->y2 - area->y1 + 1; // height of LVGL area in px
+	const uint32_t lvgl_bytes_per_row = width_px >> 3;
 
-	// for (uint16_t row = area->y1; row <= area->y2; row++) {
-	// 	for (uint16_t row_byte_offset = 0; row_byte_offset < affected_bytes_per_row; row_byte_offset++) {
-	// 		uint16_t lvgl_byte_index = (area->x1 + row * EPD.Y) >> 3 + row_byte_offset;
-	// 		uint16_t epd_byte_index = lvgl_byte_index + row;
-	// 		epd_frame_buffer[epd_byte_index] = px_buf[lvgl_byte_index];
-	// 	}
-	// }
+	for (uint32_t area_row = 0; area_row < height_px; area_row++) {
+		const uint32_t epd_row_index = area->y1 + area_row;
+		uint8_t* epd_row = &epd_frame_buffer[epd_row_index * EPD.SOURCE_BYTES * 2 + (area->x1 >> 3)];
+		const uint8_t* lvgl_row = px_buf + area_row * lvgl_bytes_per_row;
 
-	const uint32_t width = area->x2 - area->x1 + 1;
-	const uint32_t height = area->y2 - area->y1 + 1;
-	const uint32_t srcBytesPerRow = width >> 3;
+		for (uint16_t area_byte = 0; area_byte < lvgl_bytes_per_row; area_byte++) {
+			const uint16_t x = area->x1 + area_byte * 8;
+			const uint8_t byte_to_draw = lvgl_row[area_byte];
 
-	for (uint32_t row = 0; row < height; row++) {
-		const uint32_t dstRowIndex = area->y1 + row;
-		uint8_t* dstRow = &epd_frame_buffer[dstRowIndex * EPD.SOURCE_BYTES * 2 + (area->x1 >> 3)];
-		const uint8_t* srcRow = px_buf + row * srcBytesPerRow;
-
-		for (uint16_t i = 0; i < srcBytesPerRow; i++) {
-			const uint16_t x = area->x1 + i * 8;
-			const uint8_t src = srcRow[i];
-
-			if (x < SEAM_SRC_X_PX) {
-				dstRow[x >> 3] = src;
+			if (x < SEAM_LVGL_X_PX) {
+				epd_row[x >> 3] = byte_to_draw;
 			}
-			else if (x == SEAM_SRC_X_PX) {
-				dstRow[LEFT_PANEL_SEAM_BYTE_INDEX]  = (src & 0xF0) | 0x0F;
-				dstRow[RIGHT_PANEL_SEAM_BYTE_INDEX] = 0xF0 | (src & 0x0F);
+			else if (x == SEAM_LVGL_X_PX) {
+				epd_row[LEFT_EPD_SEAM_BYTE_INDEX]  = (byte_to_draw & 0xF0) | 0x0F; // keep the left half of the byte and set the right half to white
+				epd_row[RIGHT_EPD_SEAM_BYTE_INDEX] = 0xF0 | (byte_to_draw & 0x0F); // keep the right half of the byte and set the left half to white
 			}
 			else {
-				dstRow[(x >> 3) + 1] = src;
+				epd_row[(x >> 3) + 1] = byte_to_draw; // skip the seam
 			}
 		}
 	}
