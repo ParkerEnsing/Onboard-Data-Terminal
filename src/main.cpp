@@ -20,8 +20,8 @@ void setup() {
 	for (int i = 0; i < 100; i++) {
 		sprintf(str, "%d", i);
 		lv_label_set_text(label, str);
-		RenderService::refresh();
-		delay(50);
+		RenderService::partial_refresh();
+		//delay(5);
 	}
 }
 

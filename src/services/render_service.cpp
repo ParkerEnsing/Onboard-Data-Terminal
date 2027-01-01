@@ -107,11 +107,10 @@ void RenderService::full_refresh(void) {
 }
 
 
-// Experimental
-// TODO: get working
+
 void RenderService::partial_refresh(void) {
     lv_refr_now(_display);
 
-    EPD.partialRender(epd_frame_buffer);
+    EPD.partialRenderAndSleep(epd_frame_buffer);
     refresh_counter++;
 }

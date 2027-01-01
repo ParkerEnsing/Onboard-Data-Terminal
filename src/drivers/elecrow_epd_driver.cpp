@@ -226,8 +226,6 @@ void EPaperDisplay::fastUpdate() {
 
 
 void EPaperDisplay::clearUpdate() {
-    initialize();
-    // initializeFastMode();
     clear();
     update();
 }
@@ -261,8 +259,7 @@ void EPaperDisplay::fastRenderAndSleep(const uint8_t* imageAddress) {
 
 
 void EPaperDisplay::partialRender(const uint8_t* imageAddress) {
-    initialize();
-    //initializeFastMode();
+    hwReset();
     display(imageAddress);
     partialUpdate();
 }
